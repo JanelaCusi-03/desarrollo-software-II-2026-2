@@ -1,0 +1,110 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\graphicspath{{assets/informe/}}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{1.2cm}
+    {\Large Universidad Nacional de San Antonio Abad del Cusco\par}
+    \vspace{0.5cm}
+    {\large Escuela Profesional de Ingeniería Informática y de Sistemas\par}
+    \vspace{0.5cm}
+    \includegraphics[width=4.6cm,height=3.8cm,keepaspectratio]{unsaac.png}
+    \hspace{0.8cm}
+    \includegraphics[width=4.6cm,height=3.8cm,keepaspectratio]{logo.png}\par
+    \vspace{0.8cm}
+    {\large DESARROLLO DE SOFTWARE II\par}
+    \vspace{1.4cm}
+    {\Huge\bfseries Práctica Calificada 02\par}
+    \vspace{0.4cm}
+    {\LARGE Informe técnico: Brick Breaker para Android\par}
+    \vspace{1.5cm}
+    \begin{flushleft}
+    \large
+    \textbf{Alumno:} Ibeth Janela del Pilar Cusi Diaz\\[0.5cm]
+    \textbf{Docente:} Hans Harley Ccacyahuillca Bejar
+    \end{flushleft}
+    \vfill
+    {\large Cusco -- Perú\\2026\par}
+\end{titlepage}
+
+\section*{Introducción}
+Brick Breaker es un videojuego móvil inspirado en Breakout. El jugador mueve una paleta mediante controles táctiles, mantiene la pelota en juego y destruye ladrillos. Esta entrega describe la arquitectura y las funciones desarrolladas, siguiendo la organización por secciones y evidencias de la Práctica 09.
+
+\section{9.1 Arquitectura del videojuego}
+La aplicación se implementó en Java para Android. OpenGL ES 2.0 dibuja la escena y una capa de lógica independiente del renderizador administra las reglas, el movimiento, las colisiones, las vidas, el puntaje y la progresión.
+
+\begin{center}
+\begin{tabular}{>{\ttfamily}p{3.5cm} p{10cm}}
+\toprule
+\normalfont\textbf{Componente} & \textbf{Responsabilidad}\\
+\midrule
+GameActivity & Punto de entrada. Muestra el selector, conserva el nivel desbloqueado y administra la música y el ciclo de vida Android.\\
+GameSurfaceView & Configura la superficie OpenGL y convierte los eventos táctiles en movimientos de paleta y solicitudes de lanzamiento.\\
+GameRenderer & Actualiza el mundo y dibuja ladrillos, paleta, pelota y corazones con OpenGL ES 2.0.\\
+GameWorld & Aplica la física, las colisiones, las reglas de ladrillos, el puntaje, las vidas y el diseño de los cinco niveles.\\
+Ball, Paddle, Brick & Representan el estado y las dimensiones de las entidades del juego.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El flujo principal es: entrada táctil, recepción en \texttt{GameSurfaceView}, actualización de \texttt{GameWorld} y dibujo en \texttt{GameRenderer}. El área virtual conserva una proporción de 9:16 para que la escena se adapte a distintas pantallas. La paleta se desplaza gradualmente hacia la posición horizontal indicada por el jugador.
+
+\subsection*{Tecnologías}
+Java 8, Android SDK 34, Android Gradle Plugin, OpenGL ES 2.0 y \texttt{MediaPlayer}. La versión mínima es Android 5.0 (API 21). La aplicación no requiere bibliotecas externas de juego.
+
+\section{9.2 Funcionalidades implementadas}
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Selector de cinco niveles:} el primer nivel está disponible inicialmente; al completar uno se desbloquea el siguiente. El progreso se guarda en el dispositivo.
+    \item \textbf{Dificultad progresiva:} los niveles presentan de cinco a nueve filas de ladrillos y aumentan la velocidad de la pelota. Las filas resistentes requieren dos impactos.
+    \item \textbf{Control táctil y lanzamiento:} tocar o deslizar fija la posición objetivo de la paleta; un toque inicia el lanzamiento de la pelota.
+    \item \textbf{Física y colisiones:} la pelota rebota en las paredes laterales, el techo, la paleta y los ladrillos. El ángulo de rebote en la paleta depende del punto de impacto.
+    \item \textbf{Tres vidas:} tres corazones rojos muestran las vidas disponibles. Cuando la pelota cae, se pierde una vida y la pelota vuelve a la paleta; al agotarlas, se reinician la partida y el puntaje.
+    \item \textbf{Puntaje:} cada impacto válido contra un ladrillo suma 10 puntos. El puntaje se calcula en la lógica de juego, aunque aún no aparece en pantalla.
+    \item \textbf{Música arcade:} una pista WAV incluida en la aplicación se reproduce en bucle y se pausa al suspender la actividad.
+    \item \textbf{Renderizado y adaptación:} fondo, ladrillos, pelota, paleta y corazones se dibujan con OpenGL ES 2.0; la escena mantiene su proporción en pantalla vertical.
+\end{itemize}
+
+\section{9.3 Evidencias de ejecución y entrega}
+Las siguientes capturas se tomaron en un teléfono Android. El selector muestra los cinco niveles y el estado de desbloqueo; la segunda evidencia muestra una partida iniciada y sus tres corazones.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{captura_selector_niveles.png}
+    \caption{Selector de niveles con cinco etapas y bloqueo progresivo.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.38\textwidth]{captura_nivel_1.png}
+    \caption{Partida de Brick Breaker y sus tres vidas representadas con corazones.}
+\end{figure}
+
+El código fuente, los recursos gráficos y de audio, el informe y la guía de exposición están en el repositorio: \url{https://github.com/JanelaCusi-03/desarrollo-software-II-2026-2/tree/main/Segunda_Parcial/Practica_Calificada_02_Brick_Breaker}.
+
+Para ejecutar el proyecto, se abre la carpeta en Android Studio, se sincroniza Gradle y se ejecuta la configuración \texttt{app} en un emulador o teléfono compatible con OpenGL ES 2.0 (API 21 o superior).
+
+\subsection*{Limitaciones y mejoras futuras}
+La versión no muestra todavía el puntaje durante la partida ni guarda un récord. Como mejoras se propone incorporar una pantalla de inicio y fin, efectos de sonido, potenciadores, formaciones diferentes y pruebas unitarias para las reglas de \texttt{GameWorld}.
+
+\end{document}
