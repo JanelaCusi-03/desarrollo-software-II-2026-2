@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.example.brickbreaker'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.example.brickbreaker"
+        minSdk 21            // API minima: renombrar el APK como BrickBreaker-API21.apk
+        targetSdk 34
+        versionCode 1
+        versionName "0.1"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
